@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Windows Firewall Security Report</title>
+    <style>
+        :root {
+            --bg: #0b1329;
+            --card-bg: #152238;
+            --text-main: #f1f5f9;
+            --text-sub: #94a3b8;
+            --border: #233554;
+            --green: #10b981;
+            --red: #ef4444;
+            --amber: #f59e0b;
+            --blue: #38bdf8;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .header {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px 24px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .header h1 { margin: 0; font-size: 22px; color: #fff; }
+        .header p { margin: 4px 0 0 0; color: var(--text-sub); font-size: 13px; }
+
+        /* Hero Banner */
+        .verdict-hero {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(30, 41, 59, 0.8));
+            border: 2px solid var(--green);
+            border-radius: 14px;
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .score-circle {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            border: 6px solid #10b981;
+            background: rgba(15, 23, 42, 0.6);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: 800;
+            color: #10b981;
+        }
+        .score-circle span { font-size: 12px; color: var(--text-sub); }
+        .verdict-text h2 { margin: 0 0 6px 0; font-size: 22px; color: #fff; }
+        .verdict-text p { margin: 0; color: #cbd5e1; font-size: 15px; }
+
+        /* Wi-Fi Pill */
+        .wifi-pill {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px 20px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 15px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            margin: 24px 0 12px 0;
+            color: var(--blue);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Profiles Grid */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 12px;
+            margin-bottom: 12px;
+        }
+        .card-body .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            font-size: 13px;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.05);
+        }
+        .card-body .stat-row:last-child { border-bottom: none; }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 9999px;
+            font-size: 11px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        .badge-green { background: rgba(16, 185, 129, 0.2); color: var(--green); border: 1px solid var(--green); }
+        .badge-red { background: rgba(239, 68, 68, 0.2); color: var(--red); border: 1px solid var(--red); }
+
+        /* Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            margin-bottom: 24px;
+        }
+        th, td {
+            padding: 12px 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+        th { background: #0f1c30; color: #94a3b8; font-weight: 600; font-size: 13px; }
+        tr:last-child td { border-bottom: none; }
+
+        /* Takeaway Box */
+        .takeaway-box {
+            background: #111e33;
+            border-left: 4px solid var(--blue);
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin-bottom: 24px;
+        }
+        .takeaway-box h3 { margin: 0 0 8px 0; font-size: 16px; color: var(--blue); }
+        .takeaway-box p { margin: 4px 0; font-size: 14px; color: #cbd5e1; }
+
+        .footer {
+            text-align: center;
+            color: var(--text-sub);
+            font-size: 12px;
+            margin-top: 30px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div>
+                <h1>🛡️ Windows Firewall Security Status</h1>
+                <p>Host-Based Defensive Perimeter Audit • 100% Read-Only Inspection</p>
+            </div>
+            <div>
+                <p>Checked on: <strong>24 Nov 2026, 09:17 PM</strong></p>
+            </div>
+        </div>
+
+        <!-- Hero Verdict -->
+        <div class="verdict-hero">
+            <div class="score-circle">
+                91
+                <span>/ 100</span>
+            </div>
+            <div class="verdict-text">
+                <h2>✔ Your Computer is Protected</h2>
+                <p><strong>Health Grade: A (Good Security Posture)</strong></p>
+                <p style="margin-top: 6px; font-size: 14px; color: #94a3b8;">
+                    All 3 firewall profiles are active and blocking unauthorized incoming traffic.
+                </p>
+            </div>
+        </div>
+
+        <!-- Current Connection -->
+        <div class="wifi-pill">
+            <span style="font-size: 24px;">📶</span>
+            <div>
+                <strong>Connected Network:</strong> OPPO A3 5G 329 &nbsp;|&nbsp; 
+                <strong>Active Mode:</strong> <span style="color: var(--green); font-weight: bold;">Public (Zero-Trust)</span>
+                <div style="font-size: 13px; color: var(--text-sub); margin-top: 2px;">
+                    In this mode, your computer is hidden from other devices on the network.
+                </div>
+            </div>
+        </div>
+
+        <!-- 3 Profiles Status -->
+        <div class="section-title">🛡️ 1. Firewall Profiles Status</div>
+        <div class="grid">
+            
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <span class="icon">🏢</span>
+                    <h3 style="display:inline; margin-left: 8px;">Domain Profile</h3>
+                    <div style="font-size: 12px; color: #94a3b8; margin-top: 4px;">Corporate / Office Network</div>
+                </div>
+                <span class="badge badge-green">ACTIVE</span>
+            </div>
+            <div class="card-body">
+                <div class="stat-row">
+                    <span>Inbound Traffic:</span>
+                    <strong style="color: #38bdf8;">BLOCKED</strong>
+                </div>
+                <div class="stat-row">
+                    <span>Outbound Browsing:</span>
+                    <strong style="color: #10b981;">ALLOWED</strong>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <span class="icon">🏠</span>
+                    <h3 style="display:inline; margin-left: 8px;">Private Profile</h3>
+                    <div style="font-size: 12px; color: #94a3b8; margin-top: 4px;">Home / Trusted Private Wi-Fi</div>
+                </div>
+                <span class="badge badge-green">ACTIVE</span>
+            </div>
+            <div class="card-body">
+                <div class="stat-row">
+                    <span>Inbound Traffic:</span>
+                    <strong style="color: #38bdf8;">BLOCKED</strong>
+                </div>
+                <div class="stat-row">
+                    <span>Outbound Browsing:</span>
+                    <strong style="color: #10b981;">ALLOWED</strong>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <span class="icon">☕</span>
+                    <h3 style="display:inline; margin-left: 8px;">Public Profile</h3>
+                    <div style="font-size: 12px; color: #94a3b8; margin-top: 4px;">Public Wi-Fi / Hotspot (Strict Protection)</div>
+                </div>
+                <span class="badge badge-green">ACTIVE</span>
+            </div>
+            <div class="card-body">
+                <div class="stat-row">
+                    <span>Inbound Traffic:</span>
+                    <strong style="color: #38bdf8;">BLOCKED</strong>
+                </div>
+                <div class="stat-row">
+                    <span>Outbound Browsing:</span>
+                    <strong style="color: #10b981;">ALLOWED</strong>
+                </div>
+            </div>
+        </div>
+        
+        </div>
+
+        <!-- Risky Ports Status -->
+        <div class="section-title">🚪 2. High-Risk Inbound Port Assessment</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Port</th>
+                    <th>Target Service</th>
+                    <th>Status</th>
+                    <th>Plain English Explanation</th>
+                </tr>
+            </thead>
+            <tbody>
+                
+        <tr>
+            <td><strong>Port 3389</strong><br><small style="color: #94a3b8;">TCP</small></td>
+            <td><strong>Remote Desktop (RDP)</strong></td>
+            <td><span class="badge badge-green">BLOCKED</span></td>
+            <td style="color: #cbd5e1;">Remote users cannot access or control your computer.</td>
+        </tr>
+        
+        <tr>
+            <td><strong>Port 445</strong><br><small style="color: #94a3b8;">TCP</small></td>
+            <td><strong>File Sharing (SMB)</strong></td>
+            <td><span class="badge badge-green">BLOCKED</span></td>
+            <td style="color: #cbd5e1;">Network worms and ransomware cannot enter through this path.</td>
+        </tr>
+        
+        <tr>
+            <td><strong>Port 135</strong><br><small style="color: #94a3b8;">TCP</small></td>
+            <td><strong>Windows RPC</strong></td>
+            <td><span class="badge badge-green">BLOCKED</span></td>
+            <td style="color: #cbd5e1;">Internal operating system services are protected.</td>
+        </tr>
+        
+        <tr>
+            <td><strong>Port 139</strong><br><small style="color: #94a3b8;">TCP</small></td>
+            <td><strong>NetBIOS Session</strong></td>
+            <td><span class="badge badge-green">BLOCKED</span></td>
+            <td style="color: #cbd5e1;">Legacy network sharing protocol is closed and secure.</td>
+        </tr>
+        
+        <tr>
+            <td><strong>Port 23</strong><br><small style="color: #94a3b8;">TCP</small></td>
+            <td><strong>Telnet</strong></td>
+            <td><span class="badge badge-green">BLOCKED</span></td>
+            <td style="color: #cbd5e1;">Insecure plaintext terminal service is closed.</td>
+        </tr>
+        
+        <tr>
+            <td><strong>Port 21</strong><br><small style="color: #94a3b8;">TCP</small></td>
+            <td><strong>FTP</strong></td>
+            <td><span class="badge badge-green">BLOCKED</span></td>
+            <td style="color: #cbd5e1;">Unencrypted file transfer listener is closed.</td>
+        </tr>
+        
+        <tr>
+            <td><strong>Port 5985</strong><br><small style="color: #94a3b8;">TCP</small></td>
+            <td><strong>WinRM Management</strong></td>
+            <td><span class="badge badge-green">BLOCKED</span></td>
+            <td style="color: #cbd5e1;">Remote script execution service is closed.</td>
+        </tr>
+        
+        <tr>
+            <td><strong>Port 1433</strong><br><small style="color: #94a3b8;">TCP</small></td>
+            <td><strong>MS SQL Server</strong></td>
+            <td><span class="badge badge-green">BLOCKED</span></td>
+            <td style="color: #cbd5e1;">Database listener is not exposed to external networks.</td>
+        </tr>
+        
+        <tr>
+            <td><strong>Port 3306</strong><br><small style="color: #94a3b8;">TCP</small></td>
+            <td><strong>MySQL Server</strong></td>
+            <td><span class="badge badge-green">BLOCKED</span></td>
+            <td style="color: #cbd5e1;">Database listener is not exposed to external networks.</td>
+        </tr>
+        
+            </tbody>
+        </table>
+
+        <!-- Simple Takeaway -->
+        <div class="takeaway-box">
+            <h3>💡 Summary & Key Takeaways</h3>
+            <p>• <strong>Your firewall is properly enabled:</strong> All 3 security profiles are active with safe default policies.</p>
+            <p>• <strong>High-risk ports are closed:</strong> Remote Desktop (3389) and File Sharing (445) are completely blocked.</p>
+            <p>• <strong>Safe browsing:</strong> Outbound internet access is normal, while unsolicited inbound connections are blocked.</p>
+        </div>
+
+        <div class="footer">
+            Windows Firewall Defense Audit Tool • CyberSecurity Projects Portfolio • 100% Read-Only Inspection
+        </div>
+    </div>
+</body>
+</html>
